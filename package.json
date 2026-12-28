@@ -7,12 +7,15 @@
     "preview": "node scripts/serve.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test": "playwright test"
+    "test": "playwright test",
+    "lint:title": "commitlint"
   },
   "engines": {
     "node": ">=22"
   },
   "devDependencies": {
+    "@commitlint/cli": "21.3.0",
+    "@commitlint/config-conventional": "21.3.0",
     "@playwright/test": "1.66.1",
     "prettier": "3.10.3"
   }
