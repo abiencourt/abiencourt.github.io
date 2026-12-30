@@ -34,7 +34,9 @@
   }
   image?.addEventListener("error", imageFallback, { once: true });
   if (image?.complete && !image.naturalWidth) imageFallback();
-  const links = [...document.querySelectorAll(".site-nav a")];
+  const links = [...document.querySelectorAll(".site-nav a")].filter(
+    (link) => link.hash && link.pathname === location.pathname && link.origin === location.origin,
+  );
   const sections = links.map((link) => document.querySelector(link.hash)).filter(Boolean);
   if ("IntersectionObserver" in window) {
     const observer = new IntersectionObserver(
