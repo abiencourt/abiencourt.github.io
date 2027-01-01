@@ -41,8 +41,8 @@ async function rewriteDemoReferences(path) {
       const html = await readFile(child, "utf8");
       const rewritten = html.replace(/<(?:a|img)\b[^>]*>/gi, (tag) =>
         tag.replace(
-          /(\b(?:href|src)\s*=\s*["'])https:\/\/(?:abiencourt\.github\.io|(?:www\.)?bncrt\.com)\/threejs-horse\//gi,
-          "$1/threejs-horse/",
+          /(\b(?:href|src)\s*=\s*["'])https:\/\/(?:abiencourt\.github\.io|(?:www\.)?bncrt\.com)\/threejs-experiments\//gi,
+          "$1/threejs-experiments/",
         ),
       );
       await writeFile(child, rewritten);
@@ -69,7 +69,20 @@ if (config.mode === "placeholder") {
     const demoSite = join(companion, "site");
     await assertStaticTree(demoSite);
     await rewriteDemoReferences(output);
-    await cp(demoSite, join(output, "threejs-horse"), { recursive: true, force: false });
+    await cp(demoSite, join(output, "threejs-experiments"), { recursive: true, force: false });
+    // Preserve previous protected preview bookmarks without a second copy of the demo.
+    for (const [legacy, target] of [
+      ["threejs-horse", "/threejs-experiments/horse/"],
+      ["threejs-horse/cookie", "/threejs-experiments/cookie/"],
+    ]) {
+      const dir = join(output, legacy);
+      await mkdir(dir, { recursive: true });
+      await writeFile(
+        join(dir, "index.html"),
+        `<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=${target}"><title>Experiment moved</title><a href="${target}">Open experience</a>
+`,
+      );
+    }
   }
 }
 await writeFile(join(output, "robots.txt"), "User-agent: *\nDisallow: /\n");

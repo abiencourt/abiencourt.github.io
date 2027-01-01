@@ -212,3 +212,56 @@ article blockquote {
   padding-inline-start: 1.15rem;
   border-inline-start: 3px solid currentColor;
 }
+
+.experiment-card {
+  width: 100%;
+  max-width: 760px;
+}
+.article-prose .experiment-card .demo-caption p {
+  font-size: 14px;
+  line-height: 1.6;
+  margin: 0;
+}
+.article-prose .experiment-card .button {
+  text-decoration: none;
+}
+.article-prose .experiment-card .button.primary {
+  color: var(--on-accent);
+}
+.article-prose .experiment-card .button.secondary {
+  color: var(--text);
+}
+.comparison {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--line);
+}
+.comparison-panel {
+  background: var(--surface-2);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.comparison-panel img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: contain;
+}
+.comparison-panel span {
+  display: block;
+  padding: 10px 12px;
+  font-size: 13px;
+  color: var(--text);
+  border-top: 1px solid var(--line);
+}
+@media (max-width: 550px) {
+  .comparison {
+    grid-template-columns: 1fr;
+  }
+  .comparison-panel img {
+    aspect-ratio: auto;
+    max-height: 530px;
+  }
+}

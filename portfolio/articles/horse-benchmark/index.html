@@ -66,7 +66,7 @@
           </p>
           <p class="article-byline">By <strong>Adrien Biencourt</strong></p>
         </header>
-        <figure class="article-figure">
+        <figure class="article-figure experiment-card">
           <img
             src="/assets/img/horse-benchmark.webp"
             width="960"
@@ -79,8 +79,10 @@
               <p>Try walking or trotting, switch to dusk, and move the camera around the scene.</p>
             </div>
             <div class="demo-links">
-              <a class="button primary" href="https://abiencourt.github.io/threejs-horse/"
-                >Launch 3D demo <span aria-hidden="true">↗</span></a
+              <a
+                class="button primary"
+                href="https://abiencourt.github.io/threejs-experiments/horse/"
+                >Open experience <span aria-hidden="true">↗</span></a
               >
               <a class="button secondary" href="https://github.com/abiencourt/threejs-horse"
                 >View source <span aria-hidden="true">↗</span></a
@@ -141,10 +143,9 @@
           </div>
           <h2>From experiment to a website</h2>
           <p>
-            I also wanted to be able to share the result. The demo now has its own GitHub repository
-            and is deployed to GitHub Pages. It retains a static preview for browsers where the 3D
-            scene cannot load, and the portfolio links to the demo so the rest of the site stays
-            lightweight.
+            I also wanted to share the result. The experiments have their own repository and are
+            hosted as static pages, with a still preview if the 3D scene cannot load. Keeping them
+            separate from the portfolio means the article does not have to load a 3D scene.
           </p>
           <h2>Would I recognise Cookie?</h2>
           <p>
@@ -154,36 +155,61 @@
             second attempt.
           </p>
           <p>
-            With Christmas here, I had a photo of Cookie in her red jumper and reindeer socks. That
-            gave me a much tougher question. I’d have accepted any number of horses. How many dogs
-            would I look at and say, “That’s Cookie”?
+            Around Christmas, I had a photo of Cookie in her red jumper and reindeer socks. This
+            time, the challenge was not just to make a dog look realistic, but to make it look like
+            Cookie.
           </p>
           <p>
-            Look closely at her feet. Only the front two have socks. Then there’s the scruffy hair
-            sticking out around her muzzle and the way one ear folds differently from the other.
-            Those were the details I wanted to keep when turning a single photo into something you
-            can walk around.
+            Compare the original reference with the render: the socks are on the front two paws, the
+            muzzle is scruffy, and her ears sit differently. The jumper and socks are easy to
+            recognise; the proportions and expression are a much more subjective test of likeness.
           </p>
-          <figure class="cookie-portrait">
-            <img
-              width="980"
-              height="740"
-              style="width: 100%; height: auto"
-              src="https://abiencourt.github.io/threejs-horse/cookie/render.jpg"
-              alt="Cookie in her red Christmas jumper and two reindeer socks beside a decorated tree, rendered in Three.js"
-            />
+          <figure class="article-figure experiment-card cookie-portrait">
+            <div class="comparison">
+              <div class="comparison-panel">
+                <img
+                  src="/assets/img/cookie-reference.webp"
+                  width="576"
+                  height="1024"
+                  alt="The original reference photograph of Cookie wearing a red Christmas jumper and reindeer socks on her front paws"
+                />
+                <span>Original reference photo</span>
+              </div>
+              <div class="comparison-panel">
+                <img
+                  src="https://abiencourt.github.io/threejs-experiments/cookie/render.jpg"
+                  width="980"
+                  height="740"
+                  alt="Cookie rendered in Three.js, wearing her red jumper and reindeer socks beside a decorated tree"
+                />
+                <span>Three.js render</span>
+              </div>
+            </div>
             <figcaption class="demo-caption">
-              <strong>Cookie at Christmas</strong
-              ><a class="button primary" href="https://abiencourt.github.io/threejs-horse/cookie/"
-                >Meet Cookie</a
-              >
+              <div>
+                <strong>Cookie at Christmas</strong>
+                <p>
+                  Orbit the scene, call Cookie for a head tilt and tail wag, or pause and reset the
+                  view.
+                </p>
+              </div>
+              <div class="demo-links">
+                <a
+                  class="button primary"
+                  href="https://abiencourt.github.io/threejs-experiments/cookie/"
+                  >Open experience <span aria-hidden="true">↗</span></a
+                >
+                <a class="button secondary" href="https://github.com/abiencourt/threejs-horse"
+                  >View source <span aria-hidden="true">↗</span></a
+                >
+              </div>
             </figcaption>
           </figure>
           <p>
-            This time I left all four paws on the rug. Try calling her, then turn the camera to the
-            side and call her again. You can see the head tilt and the tail wag from an angle the
-            photo never showed. That side view is a guess, and it’s where I’d start looking for what
-            to improve next.
+            The Cookie scene keeps all four paws on the rug. Try calling her, then turn the camera
+            to the side and call her again. You can see the head tilt and the tail wag from an angle
+            the photo never showed. That side view is an interpretation, not a reconstruction from
+            the photograph.
           </p>
           <p>
             The horse gave me something I could check in code. Did the hoof slide while it was on
@@ -192,8 +218,8 @@
           </p>
           <h2>How I asked ChatGPT</h2>
           <p>
-            I did all of this in ChatGPT. I didn’t even open Codex separately. The most useful
-            prompt was probably the least technical one. I watched the horse walk and said it was
+            I did all of this in ChatGPT. I didn’t even open Codex separately. The feedback that
+            changed the horse’s movement was simple: I watched it walk and pointed out that it was
             going backwards.
           </p>
           <p>

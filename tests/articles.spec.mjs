@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 
 const labels = ["About", "Projects", "Career", "Notes", "Articles"];
-const demo = "https://abiencourt.github.io/threejs-horse/";
+const demo = "https://abiencourt.github.io/threejs-experiments/";
 const source = "https://github.com/abiencourt/threejs-horse";
 
 async function checkPage(page, title) {
@@ -40,7 +40,10 @@ test("article index and story share navigation, theme and accessible static prev
   await expect(page).toHaveURL(/\/articles\/$/);
   await checkPage(page, "Articles.");
   await expect(nav.getByRole("link", { name: "Articles" })).toHaveAttribute("aria-current", "page");
-  await expect(page.getByRole("link", { name: "Try the demo" })).toHaveAttribute("href", demo);
+  await expect(page.getByRole("link", { name: "Explore both demos" })).toHaveAttribute(
+    "href",
+    demo,
+  );
   await page.screenshot({ path: testInfo.outputPath("articles-dark.png"), fullPage: true });
 
   await page.getByRole("button", { name: "Switch to light theme" }).click();
@@ -49,8 +52,13 @@ test("article index and story share navigation, theme and accessible static prev
   await checkPage(page, "My AI-generated horse was walking backwards");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
   await expect(nav.getByRole("link", { name: "Articles" })).toHaveAttribute("aria-current", "page");
-  await expect(page.getByRole("link", { name: "Launch 3D demo" })).toHaveAttribute("href", demo);
-  await expect(page.getByRole("link", { name: "View source" })).toHaveAttribute("href", source);
+  await expect(page.getByRole("link", { name: "Open experience" }).first()).toHaveAttribute(
+    "href",
+    demo + "horse/",
+  );
+  await expect(page.getByRole("link", { name: "View source" })).toHaveCount(2);
+  for (const link of await page.getByRole("link", { name: "View source" }).all())
+    await expect(link).toHaveAttribute("href", source);
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
     "href",
     "https://abiencourt.github.io/articles/horse-benchmark/",
@@ -60,12 +68,17 @@ test("article index and story share navigation, theme and accessible static prev
   await expect
     .poll(() => poster.evaluate((img) => img.complete && img.naturalWidth > 0))
     .toBe(true);
-  await expect(page.getByRole("link", { name: "Meet Cookie" })).toHaveAttribute(
+  await expect(page.getByRole("link", { name: "Open experience" }).last()).toHaveAttribute(
     "href",
-    "https://abiencourt.github.io/threejs-horse/cookie/",
+    demo + "cookie/",
   );
+  await expect(page.getByRole("link", { name: "Open experience" })).toHaveCount(2);
+  const reference = page.locator(".comparison img").first();
+  await expect
+    .poll(() => reference.evaluate((img) => img.complete && img.naturalWidth > 0))
+    .toBe(true);
   await expect(page.locator("article blockquote")).toHaveCount(3);
-  await expect(page.locator(".cookie-portrait img")).toHaveAttribute(
+  await expect(page.locator(".cookie-portrait img").last()).toHaveAttribute(
     "src",
     demo + "cookie/render.jpg",
   );
@@ -74,7 +87,7 @@ test("article index and story share navigation, theme and accessible static prev
     requests.some(
       (url) =>
         url !== demo + "cookie/render.jpg" &&
-        /horse\.bundle\.js|three\.module\.js|\/threejs-horse\//.test(url),
+        /horse\.bundle\.js|three\.module\.js|\/threejs-experiments\//.test(url),
     ),
   ).toBe(false);
   await page.screenshot({ path: testInfo.outputPath("article-light.png"), fullPage: true });
@@ -95,7 +108,10 @@ test("article and demo links remain usable without portfolio JavaScript", async 
     "My AI-generated horse was walking backwards",
   );
   await expect(page.locator(".article-figure > img")).toBeVisible();
-  await expect(page.getByRole("link", { name: "Launch 3D demo" })).toHaveAttribute("href", demo);
+  await expect(page.getByRole("link", { name: "Open experience" }).first()).toHaveAttribute(
+    "href",
+    demo + "horse/",
+  );
   await page.getByRole("link", { name: "All articles" }).first().click();
   await expect(page).toHaveURL(/\/articles\/$/);
 });
