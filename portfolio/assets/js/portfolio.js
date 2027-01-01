@@ -54,4 +54,37 @@
     );
     sections.forEach((section) => observer.observe(section));
   }
+  // Keep the article outline in sync with reading position without changing the URL.
+  const outline = [...document.querySelectorAll(".article-toc a[href^='#']")]
+    .map((link) => ({ link, heading: document.getElementById(link.hash.slice(1)) }))
+    .filter(({ heading }) => heading);
+  if (outline.length) {
+    const header = document.querySelector(".site-header");
+    let pending = false;
+    function updateOutline() {
+      pending = false;
+      const threshold = (header?.getBoundingClientRect().bottom ?? 0) + 52;
+      let active = outline[0];
+      for (const item of outline) {
+        if (item.heading.getBoundingClientRect().top <= threshold) active = item;
+      }
+      if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2)
+        active = outline.at(-1);
+      for (const item of outline) {
+        if (item === active) item.link.setAttribute("aria-current", "location");
+        else item.link.removeAttribute("aria-current");
+      }
+    }
+    function scheduleOutline() {
+      if (!pending) {
+        pending = true;
+        requestAnimationFrame(updateOutline);
+      }
+    }
+    window.addEventListener("scroll", scheduleOutline, { passive: true });
+    window.addEventListener("resize", scheduleOutline);
+    window.addEventListener("hashchange", scheduleOutline);
+    window.addEventListener("load", scheduleOutline, { once: true });
+    updateOutline();
+  }
 })();
