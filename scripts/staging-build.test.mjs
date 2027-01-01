@@ -50,7 +50,7 @@ test("site build copies the portfolio without changing canonical links", async (
   const root = await fixture(t, { mode: "site", demo_commit: null });
   await mkdir(join(root, "portfolio"));
   const html =
-    '<link rel="canonical" href="https://bncrt.com/"><a href="https://bncrt.com/threejs-horse/">Horse</a>';
+    '<link rel="canonical" href="https://bncrt.com/"><a href="https://bncrt.com/threejs-experiments/">Horse</a>';
   await writeFile(join(root, "portfolio/index.html"), html);
   assert.equal(build(root, "preview").status, 0);
   assert.equal(await readFile(join(root, "preview/index.html"), "utf8"), html);
@@ -59,15 +59,16 @@ test("site build copies the portfolio without changing canonical links", async (
 test("pinned demo is assembled locally and demo links and images are rewritten without changing canonicals", async (t) => {
   const root = await fixture(t, { mode: "site", demo_commit: null });
   await mkdir(join(root, "portfolio"));
-  await mkdir(join(root, "companion/site"), { recursive: true });
+  await mkdir(join(root, "companion/site/cookie"), { recursive: true });
   const html =
-    '<link rel="canonical" href="https://bncrt.com/articles/"><a href="https://abiencourt.github.io/threejs-horse/cookie/">Cookie</a><img src="https://abiencourt.github.io/threejs-horse/cookie/render.jpg" alt="Cookie"><img src="https://example.com/image.jpg" alt="External">';
+    '<link rel="canonical" href="https://bncrt.com/articles/"><a href="https://abiencourt.github.io/threejs-experiments/cookie/">Cookie</a><img src="https://abiencourt.github.io/threejs-experiments/cookie/render.jpg" alt="Cookie"><img src="https://example.com/image.jpg" alt="External">';
   await writeFile(join(root, "portfolio/index.html"), html);
   await writeFile(join(root, "companion/site/index.html"), "Demo");
+  await writeFile(join(root, "companion/site/cookie/render.jpg"), "Poster fixture");
   const git = (...args) =>
     execFileSync("git", ["-C", join(root, "companion"), ...args], { encoding: "utf8" }).trim();
   git("init", "-q");
-  git("add", "site/index.html");
+  git("add", "site");
   git(
     "-c",
     "user.name=Test",
@@ -84,11 +85,22 @@ test("pinned demo is assembled locally and demo links and images are rewritten w
   );
   const result = build(root, "preview", "companion");
   assert.equal(result.status, 0, result.stderr);
-  assert.equal(await readFile(join(root, "preview/threejs-horse/index.html"), "utf8"), "Demo");
+  assert.equal(
+    await readFile(join(root, "preview/threejs-experiments/index.html"), "utf8"),
+    "Demo",
+  );
+  assert.equal(
+    await readFile(join(root, "preview/threejs-experiments/cookie/render.jpg"), "utf8"),
+    "Poster fixture",
+  );
   const output = await readFile(join(root, "preview/index.html"), "utf8");
-  assert.match(output, /href="\/threejs-horse\/cookie\/"/);
-  assert.match(output, /src="\/threejs-horse\/cookie\/render.jpg"/);
+  assert.match(output, /href="\/threejs-experiments\/cookie\/"/);
+  assert.match(output, /src="\/threejs-experiments\/cookie\/render.jpg"/);
   assert.match(output, /src="https:\/\/example.com\/image.jpg"/);
+  assert.match(
+    await readFile(join(root, "preview/threejs-horse/index.html"), "utf8"),
+    /threejs-experiments\/horse\//,
+  );
   assert.match(output, /rel="canonical" href="https:\/\/bncrt.com\/articles\/"/);
   await writeFile(
     join(root, ".github/staging-preview.json"),
