@@ -1,6 +1,6 @@
 # Adrien Biencourt — personal portfolio
 
-A lightweight static portfolio covering engineering, software, cloud technology and customer success. The published site is [abiencourt.github.io](https://abiencourt.github.io/).
+A lightweight static portfolio covering engineering, software, cloud technology and customer success. The published site is [bncrt.com](https://bncrt.com/).
 
 ## Preview locally
 
@@ -41,9 +41,9 @@ On Linux, use `npx playwright install --with-deps chromium --only-shell` if syst
 
 ## Publish and preview
 
-Open a pull request against `main`. GitHub Actions validates formatting and renders the site at desktop and mobile sizes. Download the `portfolio-preview` artifact for a copy of the proposed site, or `browser-report` for screenshots and test results. Pull requests never publish the live site.
+Open feature pull requests against `staging`. GitHub Actions validates the proposed staging build without deploying it. A reviewed merge into `staging` deploys the password-protected preview at [staging.bncrt.com](https://staging.bncrt.com/). When the entire staged revision is ready for production, open a promotion pull request from `staging` to `main`; the production source gate, conventional title and format/browser tests must pass. Download the `portfolio-preview` or `browser-report` artifacts for review. Pull requests never publish either site. Use a merge commit for production promotions to preserve shared ancestry.
 
-The production workflow deploys only the `portfolio/` directory from `main` in `abiencourt/abiencourt.github.io`. Set the Pages source to GitHub Actions. Other repository names run validation only.
+The production workflow deploys only the `portfolio/` directory from `main` in `abiencourt/abiencourt.github.io`. Set the Pages source to GitHub Actions. Other repository names run validation only. Production uses GitHub Pages permissions; AWS OIDC deployment permission is restricted to staging. See [staging deployment](docs-stage.md).
 
 ## Contributing
 
