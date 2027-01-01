@@ -33,15 +33,15 @@ async function assertStaticTree(path) {
   }
 }
 
-async function rewriteDemoLinks(path) {
+async function rewriteDemoReferences(path) {
   for (const entry of await readdir(path, { withFileTypes: true })) {
     const child = join(path, entry.name);
-    if (entry.isDirectory()) await rewriteDemoLinks(child);
+    if (entry.isDirectory()) await rewriteDemoReferences(child);
     else if (entry.name.endsWith(".html")) {
       const html = await readFile(child, "utf8");
-      const rewritten = html.replace(/<a\b[^>]*>/gi, (tag) =>
+      const rewritten = html.replace(/<(?:a|img)\b[^>]*>/gi, (tag) =>
         tag.replace(
-          /(\bhref\s*=\s*["'])https:\/\/(?:abiencourt\.github\.io|(?:www\.)?bncrt\.com)\/threejs-horse\//gi,
+          /(\b(?:href|src)\s*=\s*["'])https:\/\/(?:abiencourt\.github\.io|(?:www\.)?bncrt\.com)\/threejs-horse\//gi,
           "$1/threejs-horse/",
         ),
       );
@@ -68,7 +68,7 @@ if (config.mode === "placeholder") {
     if (actual !== config.demo_commit) throw new Error("Demo revision mismatch");
     const demoSite = join(companion, "site");
     await assertStaticTree(demoSite);
-    await rewriteDemoLinks(output);
+    await rewriteDemoReferences(output);
     await cp(demoSite, join(output, "threejs-horse"), { recursive: true, force: false });
   }
 }

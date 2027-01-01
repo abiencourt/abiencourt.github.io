@@ -1,0 +1,101 @@
+import { test, expect } from "@playwright/test";
+
+const labels = ["About", "Projects", "Career", "Notes", "Articles"];
+const demo = "https://abiencourt.github.io/threejs-horse/";
+const source = "https://github.com/abiencourt/threejs-horse";
+
+async function checkPage(page, title) {
+  await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
+  const nav = page.getByRole("navigation", { name: "Main navigation" });
+  await expect(nav.getByRole("link")).toHaveText(labels);
+  await expect
+    .poll(() => page.evaluate(() => Math.max(document.documentElement.scrollWidth, innerWidth)))
+    .toBeLessThanOrEqual(page.viewportSize().width);
+  for (const selector of ["link[rel=stylesheet]", "link[rel=icon]", "script[src]"]) {
+    for (const element of await page.locator(selector).all()) {
+      const href = await element.evaluate((el) => el.href || el.src);
+      expect((await page.request.get(href)).ok()).toBe(true);
+    }
+  }
+}
+
+test("article index and story share navigation, theme and accessible static preview", async ({
+  page,
+}, testInfo) => {
+  const errors = [];
+  const requests = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  page.on("request", (request) => requests.push(request.url()));
+  await page.route("https://avatars.githubusercontent.com/**", (route) => route.abort());
+  await page.route(demo + "cookie/render.jpg", (route) => route.abort());
+  await page.goto("/");
+  const nav = page.getByRole("navigation", { name: "Main navigation" });
+  await expect(nav.getByRole("link")).toHaveText(labels);
+  await expect(page.getByRole("link", { name: /Latest article/ })).toHaveAttribute(
+    "href",
+    "/articles/horse-benchmark/",
+  );
+  await nav.getByRole("link", { name: "Articles" }).click();
+  await expect(page).toHaveURL(/\/articles\/$/);
+  await checkPage(page, "Articles.");
+  await expect(nav.getByRole("link", { name: "Articles" })).toHaveAttribute("aria-current", "page");
+  await expect(page.getByRole("link", { name: "Try the demo" })).toHaveAttribute("href", demo);
+  await page.screenshot({ path: testInfo.outputPath("articles-dark.png"), fullPage: true });
+
+  await page.getByRole("button", { name: "Switch to light theme" }).click();
+  await page.getByRole("link", { name: "Read article" }).click();
+  await expect(page).toHaveURL(/\/articles\/horse-benchmark\/$/);
+  await checkPage(page, "My AI-generated horse was walking backwards");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await expect(nav.getByRole("link", { name: "Articles" })).toHaveAttribute("aria-current", "page");
+  await expect(page.getByRole("link", { name: "Launch 3D demo" })).toHaveAttribute("href", demo);
+  await expect(page.getByRole("link", { name: "View source" })).toHaveAttribute("href", source);
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    "href",
+    "https://abiencourt.github.io/articles/horse-benchmark/",
+  );
+  const poster = page.locator(".article-figure > img");
+  await expect(poster).toBeVisible();
+  await expect
+    .poll(() => poster.evaluate((img) => img.complete && img.naturalWidth > 0))
+    .toBe(true);
+  await expect(page.getByRole("link", { name: "Meet Cookie" })).toHaveAttribute(
+    "href",
+    "https://abiencourt.github.io/threejs-horse/cookie/",
+  );
+  await expect(page.locator("article blockquote")).toHaveCount(3);
+  await expect(page.locator(".cookie-portrait img")).toHaveAttribute(
+    "src",
+    demo + "cookie/render.jpg",
+  );
+  await expect(page.locator("canvas, iframe")).toHaveCount(0);
+  expect(
+    requests.some(
+      (url) =>
+        url !== demo + "cookie/render.jpg" &&
+        /horse\.bundle\.js|three\.module\.js|\/threejs-horse\//.test(url),
+    ),
+  ).toBe(false);
+  await page.screenshot({ path: testInfo.outputPath("article-light.png"), fullPage: true });
+  await page.getByRole("button", { name: "Switch to dark theme" }).click();
+  await page.screenshot({ path: testInfo.outputPath("article-dark.png"), fullPage: true });
+  await page.getByRole("link", { name: "All articles" }).first().click();
+  await expect(page).toHaveURL(/\/articles\/$/);
+  await nav.getByRole("link", { name: "Career" }).click();
+  await expect(page).toHaveURL(/\/#career$/);
+  await expect(page.getByRole("heading", { name: "A multidisciplinary journey." })).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test("article and demo links remain usable without portfolio JavaScript", async ({ page }) => {
+  await page.route("**/portfolio.js", (route) => route.abort());
+  await page.goto("/articles/horse-benchmark/");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "My AI-generated horse was walking backwards",
+  );
+  await expect(page.locator(".article-figure > img")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Launch 3D demo" })).toHaveAttribute("href", demo);
+  await page.getByRole("link", { name: "All articles" }).first().click();
+  await expect(page).toHaveURL(/\/articles\/$/);
+});

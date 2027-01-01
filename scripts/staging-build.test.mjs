@@ -56,12 +56,12 @@ test("site build copies the portfolio without changing canonical links", async (
   assert.equal(await readFile(join(root, "preview/index.html"), "utf8"), html);
 });
 
-test("pinned demo is assembled locally and only demo anchors are rewritten", async (t) => {
+test("pinned demo is assembled locally and demo links and images are rewritten without changing canonicals", async (t) => {
   const root = await fixture(t, { mode: "site", demo_commit: null });
   await mkdir(join(root, "portfolio"));
   await mkdir(join(root, "companion/site"), { recursive: true });
   const html =
-    '<link rel="canonical" href="https://bncrt.com/articles/"><a href="https://abiencourt.github.io/threejs-horse/cookie/">Cookie</a>';
+    '<link rel="canonical" href="https://bncrt.com/articles/"><a href="https://abiencourt.github.io/threejs-horse/cookie/">Cookie</a><img src="https://abiencourt.github.io/threejs-horse/cookie/render.jpg" alt="Cookie"><img src="https://example.com/image.jpg" alt="External">';
   await writeFile(join(root, "portfolio/index.html"), html);
   await writeFile(join(root, "companion/site/index.html"), "Demo");
   const git = (...args) =>
@@ -87,6 +87,8 @@ test("pinned demo is assembled locally and only demo anchors are rewritten", asy
   assert.equal(await readFile(join(root, "preview/threejs-horse/index.html"), "utf8"), "Demo");
   const output = await readFile(join(root, "preview/index.html"), "utf8");
   assert.match(output, /href="\/threejs-horse\/cookie\/"/);
+  assert.match(output, /src="\/threejs-horse\/cookie\/render.jpg"/);
+  assert.match(output, /src="https:\/\/example.com\/image.jpg"/);
   assert.match(output, /rel="canonical" href="https:\/\/bncrt.com\/articles\/"/);
   await writeFile(
     join(root, ".github/staging-preview.json"),

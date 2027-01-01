@@ -148,7 +148,8 @@ p {
   font-weight: 550;
 }
 .site-nav a:hover,
-.site-nav a[aria-current="location"] {
+.site-nav a[aria-current="location"],
+.site-nav a[aria-current="page"] {
   color: var(--accent);
 }
 .header-actions {
