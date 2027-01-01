@@ -55,7 +55,7 @@
       </div>
     </header>
     <main id="main" class="shell article-main">
-      <article>
+      <article class="reading-layout">
         <header class="article-heading">
           <a class="article-back text-link" href="/articles/">← All articles</a>
           <div class="section-label"><span></span> AI &amp; creative coding</div>
@@ -66,67 +66,91 @@
           </p>
           <p class="article-byline">By <strong>Adrien Biencourt</strong></p>
         </header>
-        <figure class="article-figure experiment-card">
-          <img
-            src="/assets/img/horse-benchmark.webp"
-            width="960"
-            height="540"
-            alt="An original chestnut horse with a pale mane and a teal saddle blanket on a meadow trail"
-          />
-          <figcaption class="demo-caption">
-            <div>
-              <strong>A ride through the meadow</strong>
-              <p>Try walking or trotting, switch to dusk, and move the camera around the scene.</p>
-            </div>
-            <div class="demo-links">
-              <a
-                class="button primary"
-                href="https://abiencourt.github.io/threejs-experiments/horse/"
-                >Open experience <span aria-hidden="true">↗</span></a
-              >
-              <a class="button secondary" href="https://github.com/abiencourt/threejs-horse"
-                >View source <span aria-hidden="true">↗</span></a
-              >
-            </div>
-          </figcaption>
-        </figure>
+        <nav class="article-toc" aria-label="On this page">
+          <details open>
+            <summary>On this page</summary>
+            <ul>
+              <li><a href="#getting-started">Putting ChatGPT Plus to the test</a></li>
+              <li><a href="#first-horse">The first horse</a></li>
+              <li><a href="#fixing-the-walk">Fixing the walk</a></li>
+              <li><a href="#sharing-the-experiments">From experiment to website</a></li>
+              <li><a href="#cookie">A Christmas challenge: Cookie</a></li>
+              <li><a href="#source-title">Further reading</a></li>
+            </ul>
+          </details>
+        </nav>
         <div class="article-prose">
+          <span id="new-tab-note" hidden>Opens in a new tab.</span>
+          <h2 id="getting-started">Putting ChatGPT Plus to the test</h2>
           <p>
             I’ve been watching <a href="https://www.youtube.com/@Fireship">Fireship</a> on YouTube
             for several years. When I came across his
-            <a href="https://www.youtube.com/watch?v=aPqG5OIbiJo">Horse Benchmark</a> recently, I
-            immediately wanted to try it myself. Could I get an AI coding assistant to generate a 3D
-            horse and actually host it on my website?
+            <a href="https://www.youtube.com/watch?v=aPqG5OIbiJo">Horse Benchmark</a>, I immediately
+            wanted to try it myself. I’d just subscribed to ChatGPT Plus, so it was a perfect excuse
+            to put my new subscription to the test. Could I get ChatGPT to generate a 3D horse and
+            actually host it on my website?
           </p>
           <p>
-            Being a Zelda fan, I had Epona in mind when I thought about the setting. I went for a
-            stylised horse in a meadow surrounded by trees and mountains, with original geometry
-            generated in JavaScript using Three.js.
-          </p>
-          <h2>It looked fine until it started walking</h2>
-          <p>
-            The first version had idle, walk and trot animations. There was just one problem: the
-            walking animation was backwards, and the horse hardly moved through its environment.
+            I opened ChatGPT and tried what I’d been seeing other people do online: vibe coding
+            without opening a code editor. I didn't even open Codex separately. I just described
+            what I wanted in the chat and tried the result in my browser.
           </p>
           <p>
-            The initial animation moved the legs in a repeating cycle while the horse’s position
-            stayed fixed. A still frame could look quite convincing, but watching a full stride made
-            the issue easy to spot.
+            Being a Zelda fan, I had Epona in mind for the setting: a horse in a meadow surrounded
+            by trees and mountains, built with original geometry in JavaScript using Three.js. The
+            prompts below are tidied-up versions of my original messages, ready to reuse.
           </p>
-          <h2>Getting the hooves to work with the trail</h2>
+          <h2 id="first-horse">The first horse</h2>
+          <div class="prompt-card">
+            <span class="prompt-label">Prompt · Build the horse</span>
+            <blockquote>
+              <p>
+                I’ve been watching Fireship for years, and his Horse Benchmark made me want to try
+                it myself. Build an interactive 3D horse in Three.js that I can host on my website,
+                and help me write about the process. Give the setting a little of the sense of
+                adventure I love in Zelda.
+              </p>
+            </blockquote>
+          </div>
           <p>
-            We revised the motion around two phases of a stride. During the stance phase, a hoof
-            stays planted while the body advances. During the swing phase, it lifts and moves
-            forward to take the next step.
+            ChatGPT produced a stylised horse with a saddle, a mane and its own little meadow. It
+            had idle, walk and trot animations. It looked fine until it started walking: the steps
+            were backwards, and the horse hardly moved through its environment!
           </p>
+          <figure class="article-figure historical-shot">
+            <img
+              src="/assets/img/horse-first-walk.webp"
+              width="998"
+              height="562"
+              alt="The first horse in walking mode, a chestnut horse with angular legs on a grassy landscape"
+              loading="lazy"
+            />
+            <figcaption class="historical-caption">
+              <strong>First attempt</strong>
+              <p>
+                Walking mode, captured from the archived original code (49fbd86). A still image
+                doesn't show the backwards movement, but this is the version that had the issue.
+              </p>
+            </figcaption>
+          </figure>
+          <h2 id="fixing-the-walk">Fixing the walk</h2>
+          <div class="prompt-card">
+            <span class="prompt-label">Prompt · Fix the movement</span>
+            <blockquote>
+              <p>
+                The horse looks like it’s walking backwards, and it barely moves through the
+                scenery. Can you fix the direction of the steps and have it travel along the trail?
+              </p>
+            </blockquote>
+          </div>
           <p>
-            The updated scene moves the horse around a circular trail. The position of a planted
-            hoof is calculated using the inverse of the body’s movement, which keeps it in place
-            relative to the ground. Walking staggers the four legs, while trotting pairs diagonally
-            opposite legs.
+            The initial animation moved the legs in a repeating cycle while the horse stayed in one
+            place. ChatGPT revised the movement so it follows a circular trail. Rather than sliding
+            the hooves around, it keeps a planted hoof in place as the body advances, then lifts it
+            and swings it forward for the next step.
           </p>
-          <div class="stride-note">
-            <h3>How the stride is checked</h3>
+          <details class="stride-note">
+            <summary>How the stride is checked</summary>
             <p>
               The
               <a href="https://github.com/abiencourt/threejs-horse/blob/main/tests/gait.spec.mjs"
@@ -134,35 +158,84 @@
               >
               sample a full cycle for every leg in both walk and trot. They check that the
               calculated planted hoof stays almost stationary in world coordinates and that the
-              swing advances forwards.
+              swing advances forwards. These tests check the animation, not biomechanical accuracy.
             </p>
-            <p>
-              These are checks of the procedural animation, so they don’t establish biomechanical
-              accuracy or validate a physical simulation.
-            </p>
-          </div>
-          <h2>From experiment to a website</h2>
-          <p>
-            I also wanted to share the result. The experiments have their own repository and are
-            hosted as static pages, with a still preview if the 3D scene cannot load. Keeping them
-            separate from the portfolio means the article does not have to load a 3D scene.
-          </p>
-          <h2>Would I recognise Cookie?</h2>
+          </details>
           <p>
             The horse goes forwards now. I’m still not convinced by the back legs, the shape looks a
-            bit funny and there’s something odd about the way it moves. I’m keeping it. For a first
-            go at generating a 3D animal, it gave me a pretty good idea of what to look for on the
-            second attempt.
+            bit funny and there’s something odd about the way it moves. But I’m keeping it as my
+            first attempt. You can try the updated version yourself.
           </p>
+          <figure class="article-figure experiment-card">
+            <img
+              src="/assets/img/horse-benchmark.webp"
+              width="960"
+              height="540"
+              alt="An original chestnut horse with a pale mane and a teal saddle blanket on a meadow trail"
+            />
+            <figcaption class="demo-caption">
+              <div>
+                <strong>A ride through the meadow</strong>
+                <p>
+                  Try walking or trotting, switch to dusk, and move the camera around the scene.
+                </p>
+              </div>
+              <div class="demo-links">
+                <a
+                  class="button primary"
+                  href="https://abiencourt.github.io/threejs-experiments/horse/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-describedby="new-tab-note"
+                  >Open experience <span aria-hidden="true">↗</span></a
+                >
+                <a class="button secondary" href="https://github.com/abiencourt/threejs-horse"
+                  >View source <span aria-hidden="true">↗</span></a
+                >
+              </div>
+            </figcaption>
+          </figure>
+          <h2 id="sharing-the-experiments">From experiment to website</h2>
           <p>
-            Around Christmas, I had a photo of Cookie in her red jumper and reindeer socks. This
-            time, the challenge was not just to make a dog look realistic, but to make it look like
-            Cookie.
+            I wanted more than a demo inside a chat. I wanted something I could share from my own
+            website. The experiments have their own repository and are hosted as static pages, with
+            a still preview if the 3D scene cannot load. The article itself doesn't need to load a
+            3D scene.
           </p>
+          <figure class="workflow-overview">
+            <figcaption>How I went from an idea to a website</figcaption>
+            <ol class="workflow-steps">
+              <li><strong>Describe the idea</strong><span>ChatGPT prompt</span></li>
+              <li><strong>Build the scene</strong><span>Three.js code</span></li>
+              <li><strong>Try it and refine</strong><span>Browser → feedback in chat</span></li>
+              <li><strong>Share the result</strong><span>Website &amp; GitHub Pages</span></li>
+            </ol>
+            <p class="workflow-loop">
+              Repeat the build and feedback steps until the result is ready to share.
+            </p>
+          </figure>
+          <h2 id="cookie">A Christmas challenge: Cookie</h2>
           <p>
-            Compare the original reference with the render: the socks are on the front two paws, the
-            muzzle is scruffy, and her ears sit differently. The jumper and socks are easy to
-            recognise; the proportions and expression are a much more subjective test of likeness.
+            Around Christmas, I had a photo of Cookie in her red jumper and reindeer socks. After
+            the horse, I wanted to take the experiment a step further and see how close ChatGPT
+            could get to something I knew really well: my own dog.
+          </p>
+          <div class="prompt-card">
+            <span class="prompt-label">Prompt · Build Cookie</span>
+            <blockquote>
+              <p>
+                Keep the horse as our first attempt, awkward back legs and all. For the next
+                Three.js scene, use the attached photo of my dog, Cookie. See how close you can get
+                to her shape, expression, Christmas jumper and reindeer socks. Make it feel like
+                Christmas, and add this second experiment to the story.
+              </p>
+            </blockquote>
+          </div>
+          <p>
+            This time ChatGPT built the scene around the reference photo, right down to her jumper
+            and the socks on her front paws. The fur, proportions and expression aren't quite the
+            same, but you can compare it with the original and explore the result from different
+            angles.
           </p>
           <figure class="article-figure experiment-card cookie-portrait">
             <div class="comparison">
@@ -197,6 +270,9 @@
                 <a
                   class="button primary"
                   href="https://abiencourt.github.io/threejs-experiments/cookie/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-describedby="new-tab-note"
                   >Open experience <span aria-hidden="true">↗</span></a
                 >
                 <a class="button secondary" href="https://github.com/abiencourt/threejs-horse"
@@ -206,56 +282,9 @@
             </figcaption>
           </figure>
           <p>
-            The Cookie scene keeps all four paws on the rug. Try calling her, then turn the camera
-            to the side and call her again. You can see the head tilt and the tail wag from an angle
-            the photo never showed. That side view is an interpretation, not a reconstruction from
-            the photograph.
-          </p>
-          <p>
-            The horse gave me something I could check in code. Did the hoof slide while it was on
-            the ground? With Cookie, I’m still the one who has to decide whether it looks like her.
-            Two different experiments, and no score to put on a leaderboard.
-          </p>
-          <h2>How I asked ChatGPT</h2>
-          <p>
-            I did all of this in ChatGPT. I didn’t even open Codex separately. The feedback that
-            changed the horse’s movement was simple: I watched it walk and pointed out that it was
-            going backwards.
-          </p>
-          <p>
-            I’ve tidied up the prompts below so you can try them yourself. The originals were spread
-            across several messages.
-          </p>
-          <h3>Start with the horse</h3>
-          <blockquote>
-            <p>
-              I’ve been watching Fireship for years, and his Horse Benchmark made me want to try it
-              myself. Build an interactive 3D horse I can host on my website, and help me write
-              about the process. Give the setting a little of the sense of adventure I love in
-              Zelda.
-            </p>
-          </blockquote>
-          <h3>Watch it walk</h3>
-          <blockquote>
-            <p>
-              The horse looks like it’s walking backwards, and it barely moves through the scenery.
-              Can you fix the direction of the steps and have it travel along the trail? I want to
-              be able to watch it from the side and see where each hoof lands.
-            </p>
-          </blockquote>
-          <h3>Try a subject you know</h3>
-          <blockquote>
-            <p>
-              Keep the horse as our first attempt, awkward back legs and all. For the next Three.js
-              scene, use the attached photo of my dog, Cookie. See how close you can get to her
-              shape, expression, Christmas jumper and reindeer socks. Make it feel like Christmas,
-              and add this second experiment to the story.
-            </p>
-          </blockquote>
-          <p>
-            I asked for 6.3 Astra Medium for Cookie. I didn’t keep a record of the model for the
-            first horse, so I can’t draw any conclusions about which model did better. I also gave
-            the second experiment a reference photo and a very different job.
+            Try calling her in the scene to see her tilt her head and wag her tail. You can also
+            orbit around her and see the model from the side, a view that wasn't in the original
+            photo.
           </p>
           <section class="article-sources" aria-labelledby="source-title">
             <h2 id="source-title">Further reading</h2>

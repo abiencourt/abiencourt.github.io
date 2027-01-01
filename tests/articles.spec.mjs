@@ -63,7 +63,7 @@ test("article index and story share navigation, theme and accessible static prev
     "href",
     "https://abiencourt.github.io/articles/horse-benchmark/",
   );
-  const poster = page.locator(".article-figure > img");
+  const poster = page.locator(".experiment-card > img");
   await expect(poster).toBeVisible();
   await expect
     .poll(() => poster.evaluate((img) => img.complete && img.naturalWidth > 0))
@@ -107,11 +107,74 @@ test("article and demo links remain usable without portfolio JavaScript", async 
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     "My AI-generated horse was walking backwards",
   );
-  await expect(page.locator(".article-figure > img")).toBeVisible();
+  await expect(page.locator(".experiment-card > img")).toBeVisible();
   await expect(page.getByRole("link", { name: "Open experience" }).first()).toHaveAttribute(
     "href",
     demo + "horse/",
   );
   await page.getByRole("link", { name: "All articles" }).first().click();
   await expect(page).toHaveURL(/\/articles\/$/);
+});
+
+test("article outline, original render, optional technical note and new-tab experiences", async ({
+  page,
+  context,
+}) => {
+  await context.route(demo + "**", (route) =>
+    route.fulfill({ contentType: "text/html", body: "<title>Demo</title>" }),
+  );
+  await page.goto("/articles/horse-benchmark/");
+  const outline = page.getByRole("navigation", { name: "On this page" });
+  const headings = page.locator(".article-prose h2[id]");
+  await expect(outline.getByRole("link")).toHaveCount(await headings.count());
+  const firstVersion = page.locator(".historical-shot img");
+  await firstVersion.scrollIntoViewIfNeeded();
+  await expect
+    .poll(() => firstVersion.evaluate((img) => img.complete && img.naturalWidth > 0))
+    .toBe(true);
+  const firstPrompt = page.locator(".prompt-card").first();
+  expect(
+    await firstPrompt.evaluate(
+      (el) =>
+        !!(
+          el.compareDocumentPosition(document.querySelector(".historical-shot")) &
+          Node.DOCUMENT_POSITION_FOLLOWING
+        ),
+    ),
+  ).toBe(true);
+  await outline.getByRole("link", { name: "Fixing the walk" }).click();
+  await expect(page).toHaveURL(/#fixing-the-walk$/);
+  await expect(outline.getByRole("link", { name: "Fixing the walk" })).toHaveAttribute(
+    "aria-current",
+    "location",
+  );
+  await expect(outline.locator('[aria-current="location"]')).toHaveCount(1);
+  const tech = page.locator("details.stride-note");
+  await expect(tech).not.toHaveAttribute("open", "");
+  await tech.locator("summary").click();
+  await expect(tech).toHaveAttribute("open", "");
+  await tech.locator("summary").click();
+  await expect(tech).not.toHaveAttribute("open", "");
+  await expect(page.locator(".workflow-steps li")).toHaveCount(4);
+  const originalUrl = page.url();
+  for (const experience of await page.getByRole("link", { name: "Open experience" }).all()) {
+    await expect(experience).toHaveAttribute("target", "_blank");
+    await expect(experience).toHaveAttribute("rel", "noopener noreferrer");
+    const url = await experience.getAttribute("href");
+    const newTab = context.waitForEvent("page");
+    await experience.click();
+    const opened = await newTab;
+    await opened.waitForLoadState();
+    await expect(opened).toHaveURL(url);
+    expect(await opened.evaluate(() => window.opener)).toBeNull();
+    expect(page.url()).toBe(originalUrl);
+    await opened.close();
+  }
+  if (page.viewportSize().width > 980) {
+    await page.locator("#cookie").evaluate((heading) => heading.scrollIntoView({ block: "start" }));
+    await expect(
+      outline.getByRole("link", { name: "A Christmas challenge: Cookie" }),
+    ).toHaveAttribute("aria-current", "location");
+    expect(await outline.evaluate((nav) => getComputedStyle(nav).position)).toBe("sticky");
+  }
 });
