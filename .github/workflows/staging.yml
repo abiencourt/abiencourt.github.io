@@ -1,0 +1,139 @@
+name: Staging CI and deploy
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited, ready_for_review]
+    branches: [staging]
+  push:
+    branches: [staging]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: staging-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Validate staging build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout portfolio
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci
+      - name: Validate PR title
+        if: github.event_name == 'pull_request'
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: printf '%s\n' "$PR_TITLE" | npm run --silent lint:title
+      - run: npm run format:check
+      - name: Test staging packaging
+        run: node --test scripts/staging-build.test.mjs
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium --only-shell
+      - name: Test portfolio
+        run: npm test
+      - name: Read staging configuration
+        id: preview
+        run: node scripts/staging-build.mjs --plan >> "$GITHUB_OUTPUT"
+      - name: Checkout pinned companion demo
+        if: steps.preview.outputs.demo_commit != ''
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: abiencourt/threejs-horse
+          ref: ${{ steps.preview.outputs.demo_commit }}
+          path: companion
+          persist-credentials: false
+      - name: Build and test companion demo
+        if: steps.preview.outputs.demo_commit != ''
+        working-directory: companion
+        run: |
+          npm ci
+          npm run format:check
+          npm run build
+          npx playwright install chromium --only-shell
+          npm test
+      - name: Package reviewed preview
+        run: |
+          set -euo pipefail
+          node scripts/staging-build.mjs "$RUNNER_TEMP/staging-site" companion
+          (cd "$RUNNER_TEMP/staging-site" && zip -q -r "$RUNNER_TEMP/staging.zip" .)
+          unzip -tq "$RUNNER_TEMP/staging.zip"
+      - name: Store immutable build artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: staging-site
+          path: ${{ runner.temp }}/staging.zip
+          retention-days: 7
+          if-no-files-found: error
+
+  deploy:
+    name: Deploy protected staging
+    if: github.event_name == 'push' && github.ref == 'refs/heads/staging' && github.repository == 'abiencourt/abiencourt.github.io'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Download validated build
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: staging-site
+          path: ${{ runner.temp }}/staging-artifact
+      - name: Confirm preview remains protected
+        run: |
+          status="$(curl -sS --max-time 25 -o /dev/null -w '%{http_code}' https://staging.bncrt.com/)"
+          test "$status" = 401
+      - name: Obtain short-lived staging credentials
+        uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: ${{ secrets.STAGING_DEPLOY_ROLE_ARN }}
+          aws-region: eu-west-1
+          allowed-account-ids: ${{ secrets.STAGING_AWS_ACCOUNT_ID }}
+          mask-aws-account-id: true
+          role-duration-seconds: 1800
+          role-session-name: staging-${{ github.run_id }}
+          unset-current-credentials: true
+      - name: Deploy ZIP to Amplify staging only
+        env:
+          AMPLIFY_APP_ID: ${{ secrets.STAGING_AMPLIFY_APP_ID }}
+          AWS_REGION: eu-west-1
+          ARTIFACT: ${{ runner.temp }}/staging-artifact/staging.zip
+        run: |
+          set -euo pipefail
+          : "${AMPLIFY_APP_ID:?Missing staging app configuration}"
+          test -f "$ARTIFACT"
+          deployment="$(aws amplify create-deployment --region "$AWS_REGION" --app-id "$AMPLIFY_APP_ID" --branch-name staging --output json)"
+          job_id="$(jq -er '.jobId' <<<"$deployment")"
+          upload_url="$(jq -er '.zipUploadUrl' <<<"$deployment")"
+          if ! curl --fail --silent --max-time 300 --upload-file "$ARTIFACT" "$upload_url" >/dev/null 2>&1; then
+            echo "Staging artifact upload failed" >&2
+            exit 1
+          fi
+          unset upload_url deployment
+          aws amplify start-deployment --region "$AWS_REGION" --app-id "$AMPLIFY_APP_ID" --branch-name staging --job-id "$job_id" >/dev/null
+          for ((attempt=0; attempt<90; attempt++)); do
+            status="$(aws amplify get-job --region "$AWS_REGION" --app-id "$AMPLIFY_APP_ID" --branch-name staging --job-id "$job_id" --query 'job.summary.status' --output text)"
+            case "$status" in
+              SUCCEED) echo "Staging deployment succeeded"; exit 0 ;;
+              FAILED|CANCELLED) echo "Staging deployment failed" >&2; exit 1 ;;
+            esac
+            sleep 10
+          done
+          echo "Staging deployment timed out" >&2
+          exit 1
+      - name: Verify unauthenticated access is blocked
+        run: |
+          status="$(curl -sS --max-time 25 -o /dev/null -w '%{http_code}' https://staging.bncrt.com/)"
+          test "$status" = 401

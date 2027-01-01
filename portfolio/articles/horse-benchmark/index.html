@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="I started with Fireship’s Horse Benchmark. Then I tried something a bit closer to home. Could I get Three.js to draw my dog, Cookie?"
+    />
+    <meta name="theme-color" content="#101718" />
+    <meta property="og:type" content="article" />
+    <meta
+      property="og:title"
+      content="My AI-generated horse was walking backwards — Adrien Biencourt"
+    />
+    <meta
+      property="og:description"
+      content="I started with Fireship’s Horse Benchmark. Then I tried something a bit closer to home. Could I get Three.js to draw my dog, Cookie?"
+    />
+    <meta property="og:url" content="https://abiencourt.github.io/articles/horse-benchmark/" />
+    <meta
+      property="og:image"
+      content="https://abiencourt.github.io/assets/img/horse-benchmark.webp"
+    />
+    <title>My AI-generated horse was walking backwards — Adrien Biencourt</title>
+    <link rel="canonical" href="https://abiencourt.github.io/articles/horse-benchmark/" />
+    <link rel="icon" type="image/png" href="/assets/img/mark.png" />
+    <link rel="stylesheet" href="/assets/css/portfolio.css" />
+    <link rel="stylesheet" href="/assets/css/articles.css" />
+    <script src="/assets/js/portfolio.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="shell header-layout">
+        <a class="brand" href="/#top" aria-label="Adrien Biencourt, home"
+          ><span class="monogram" aria-hidden="true">AB<span>.</span></span
+          ><span class="brand-name">Adrien Biencourt</span></a
+        >
+        <nav class="site-nav" aria-label="Main navigation">
+          <a href="/#about">About</a><a href="/#work">Projects</a><a href="/#career">Career</a
+          ><a href="/#notes">Notes</a><a href="/articles/" aria-current="page">Articles</a>
+        </nav>
+        <div class="header-actions">
+          <button
+            class="theme-toggle"
+            type="button"
+            aria-label="Switch to light theme"
+            title="Switch theme"
+          >
+            <span aria-hidden="true" class="theme-glyph">☼</span>
+          </button>
+          <a class="contact-link" href="/#contact">Connect <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+    </header>
+    <main id="main" class="shell article-main">
+      <article class="reading-layout">
+        <header class="article-heading">
+          <a class="article-back text-link" href="/articles/">← All articles</a>
+          <div class="section-label"><span></span> AI &amp; creative coding</div>
+          <h1>My AI-generated horse was walking backwards</h1>
+          <p class="article-deck">
+            I started with Fireship’s Horse Benchmark. Then I tried something a bit closer to home.
+            Could I get Three.js to draw my dog, Cookie?
+          </p>
+          <p class="article-byline">By <strong>Adrien Biencourt</strong></p>
+        </header>
+        <nav class="article-toc" aria-label="On this page">
+          <details open>
+            <summary>On this page</summary>
+            <ul>
+              <li><a href="#getting-started">Putting ChatGPT Plus to the test</a></li>
+              <li><a href="#first-horse">The first horse</a></li>
+              <li><a href="#fixing-the-walk">Fixing the walk</a></li>
+              <li><a href="#sharing-the-experiments">From experiment to website</a></li>
+              <li><a href="#cookie">A Christmas challenge: Cookie</a></li>
+              <li><a href="#source-title">Further reading</a></li>
+            </ul>
+          </details>
+        </nav>
+        <div class="article-prose">
+          <span id="new-tab-note" hidden>Opens in a new tab.</span>
+          <h2 id="getting-started">Putting ChatGPT Plus to the test</h2>
+          <p>
+            I’ve been watching <a href="https://www.youtube.com/@Fireship">Fireship</a> on YouTube
+            for several years. When I came across his
+            <a href="https://www.youtube.com/watch?v=aPqG5OIbiJo">Horse Benchmark</a>, I immediately
+            wanted to try it myself. I’d just subscribed to ChatGPT Plus, so it was a perfect excuse
+            to put my new subscription to the test. Could I get ChatGPT to generate a 3D horse and
+            actually host it on my website?
+          </p>
+          <p>
+            I opened ChatGPT and tried what I’d been seeing other people do online: vibe coding
+            without opening a code editor. I didn't even open Codex separately. I just described
+            what I wanted in the chat and tried the result in my browser.
+          </p>
+          <p>
+            Being a Zelda fan, I had Epona in mind for the setting: a horse in a meadow surrounded
+            by trees and mountains, built with original geometry in JavaScript using Three.js. The
+            prompts below are tidied-up versions of my original messages, ready to reuse.
+          </p>
+          <h2 id="first-horse">The first horse</h2>
+          <div class="prompt-card">
+            <span class="prompt-label">Prompt · Build the horse</span>
+            <blockquote>
+              <p>
+                I’ve been watching Fireship for years, and his Horse Benchmark made me want to try
+                it myself. Build an interactive 3D horse in Three.js that I can host on my website,
+                and help me write about the process. Give the setting a little of the sense of
+                adventure I love in Zelda.
+              </p>
+            </blockquote>
+          </div>
+          <p>
+            ChatGPT produced a stylised horse with a saddle, a mane and its own little meadow. It
+            had idle, walk and trot animations. It looked fine until it started walking: the steps
+            were backwards, and the horse hardly moved through its environment!
+          </p>
+          <figure class="article-figure historical-shot">
+            <img
+              src="/assets/img/horse-first-walk.webp"
+              width="998"
+              height="562"
+              alt="The first horse in walking mode, a chestnut horse with angular legs on a grassy landscape"
+              loading="lazy"
+            />
+            <figcaption class="historical-caption">
+              <strong>First attempt</strong>
+              <p>
+                Walking mode, captured from the archived original code (49fbd86). A still image
+                doesn't show the backwards movement, but this is the version that had the issue.
+              </p>
+            </figcaption>
+          </figure>
+          <h2 id="fixing-the-walk">Fixing the walk</h2>
+          <div class="prompt-card">
+            <span class="prompt-label">Prompt · Fix the movement</span>
+            <blockquote>
+              <p>
+                The horse looks like it’s walking backwards, and it barely moves through the
+                scenery. Can you fix the direction of the steps and have it travel along the trail?
+              </p>
+            </blockquote>
+          </div>
+          <p>
+            The initial animation moved the legs in a repeating cycle while the horse stayed in one
+            place. ChatGPT revised the movement so it follows a circular trail. Rather than sliding
+            the hooves around, it keeps a planted hoof in place as the body advances, then lifts it
+            and swings it forward for the next step.
+          </p>
+          <details class="stride-note">
+            <summary>How the stride is checked</summary>
+            <p>
+              The
+              <a href="https://github.com/abiencourt/threejs-horse/blob/main/tests/gait.spec.mjs"
+                >gait tests</a
+              >
+              sample a full cycle for every leg in both walk and trot. They check that the
+              calculated planted hoof stays almost stationary in world coordinates and that the
+              swing advances forwards. These tests check the animation, not biomechanical accuracy.
+            </p>
+          </details>
+          <p>
+            The horse goes forwards now. I’m still not convinced by the back legs, the shape looks a
+            bit funny and there’s something odd about the way it moves. But I’m keeping it as my
+            first attempt. You can try the updated version yourself.
+          </p>
+          <figure class="article-figure experiment-card">
+            <img
+              src="/assets/img/horse-benchmark.webp"
+              width="960"
+              height="540"
+              alt="An original chestnut horse with a pale mane and a teal saddle blanket on a meadow trail"
+            />
+            <figcaption class="demo-caption">
+              <div>
+                <strong>A ride through the meadow</strong>
+                <p>
+                  Try walking or trotting, switch to dusk, and move the camera around the scene.
+                </p>
+              </div>
+              <div class="demo-links">
+                <a
+                  class="button primary"
+                  href="https://abiencourt.github.io/threejs-experiments/horse/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-describedby="new-tab-note"
+                  >Open experience <span aria-hidden="true">↗</span></a
+                >
+                <a class="button secondary" href="https://github.com/abiencourt/threejs-horse"
+                  >View source <span aria-hidden="true">↗</span></a
+                >
+              </div>
+            </figcaption>
+          </figure>
+          <h2 id="sharing-the-experiments">From experiment to website</h2>
+          <p>
+            I wanted more than a demo inside a chat. I wanted something I could share from my own
+            website. The experiments have their own repository and are hosted as static pages, with
+            a still preview if the 3D scene cannot load. The article itself doesn't need to load a
+            3D scene.
+          </p>
+          <figure class="workflow-overview">
+            <figcaption>How I went from an idea to a website</figcaption>
+            <ol class="workflow-steps">
+              <li><strong>Describe the idea</strong><span>ChatGPT prompt</span></li>
+              <li><strong>Build the scene</strong><span>Three.js code</span></li>
+              <li><strong>Try it and refine</strong><span>Browser → feedback in chat</span></li>
+              <li><strong>Share the result</strong><span>Website &amp; GitHub Pages</span></li>
+            </ol>
+            <p class="workflow-loop">
+              Repeat the build and feedback steps until the result is ready to share.
+            </p>
+          </figure>
+          <h2 id="cookie">A Christmas challenge: Cookie</h2>
+          <p>
+            Around Christmas, I had a photo of Cookie in her red jumper and reindeer socks. After
+            the horse, I wanted to take the experiment a step further and see how close ChatGPT
+            could get to something I knew really well: my own dog.
+          </p>
+          <div class="prompt-card">
+            <span class="prompt-label">Prompt · Build Cookie</span>
+            <blockquote>
+              <p>
+                Keep the horse as our first attempt, awkward back legs and all. For the next
+                Three.js scene, use the attached photo of my dog, Cookie. See how close you can get
+                to her shape, expression, Christmas jumper and reindeer socks. Make it feel like
+                Christmas, and add this second experiment to the story.
+              </p>
+            </blockquote>
+          </div>
+          <p>
+            This time ChatGPT built the scene around the reference photo, right down to her jumper
+            and the socks on her front paws. The fur, proportions and expression aren't quite the
+            same, but you can compare it with the original and explore the result from different
+            angles.
+          </p>
+          <figure class="article-figure experiment-card cookie-portrait">
+            <div class="comparison">
+              <div class="comparison-panel">
+                <img
+                  src="/assets/img/cookie-reference.webp"
+                  width="576"
+                  height="1024"
+                  alt="The original reference photograph of Cookie wearing a red Christmas jumper and reindeer socks on her front paws"
+                />
+                <span>Original reference photo</span>
+              </div>
+              <div class="comparison-panel">
+                <img
+                  src="https://abiencourt.github.io/threejs-experiments/cookie/render.jpg"
+                  width="980"
+                  height="740"
+                  alt="Cookie rendered in Three.js, wearing her red jumper and reindeer socks beside a decorated tree"
+                />
+                <span>Three.js render</span>
+              </div>
+            </div>
+            <figcaption class="demo-caption">
+              <div>
+                <strong>Cookie at Christmas</strong>
+                <p>
+                  Orbit the scene, call Cookie for a head tilt and tail wag, or pause and reset the
+                  view.
+                </p>
+              </div>
+              <div class="demo-links">
+                <a
+                  class="button primary"
+                  href="https://abiencourt.github.io/threejs-experiments/cookie/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-describedby="new-tab-note"
+                  >Open experience <span aria-hidden="true">↗</span></a
+                >
+                <a class="button secondary" href="https://github.com/abiencourt/threejs-horse"
+                  >View source <span aria-hidden="true">↗</span></a
+                >
+              </div>
+            </figcaption>
+          </figure>
+          <p>
+            Try calling her in the scene to see her tilt her head and wag her tail. You can also
+            orbit around her and see the model from the side, a view that wasn't in the original
+            photo.
+          </p>
+          <section class="article-sources" aria-labelledby="source-title">
+            <h2 id="source-title">Further reading</h2>
+            <ul>
+              <li>
+                <a href="https://www.youtube.com/watch?v=aPqG5OIbiJo"
+                  >Fireship’s video that inspired the experiment</a
+                >
+              </li>
+              <li><a href="https://threejs.org/">Three.js</a>, the browser graphics library</li>
+              <li>
+                <a href="https://github.com/abiencourt/threejs-horse">Project repository</a>, with
+                the source, tests and instructions to run it locally
+              </li>
+            </ul>
+            <p class="article-disclaimer">
+              Personal experiment, unaffiliated with Fireship or Nintendo. Opinions are my own.
+            </p>
+          </section>
+        </div>
+      </article>
+      <nav class="article-end" aria-label="Article navigation">
+        <a class="text-link" href="/articles/">← All articles</a
+        ><a class="text-link" href="/">Portfolio ↗</a>
+      </nav>
+    </main>
+    <footer class="site-footer">
+      <div class="shell footer-layout">
+        <div>
+          <span class="footer-name">Adrien Biencourt.</span><span>Personal website · Ireland</span>
+        </div>
+        <p>Personal views, independent of my employer.</p>
+        <a href="/" class="text-link">Return home ↗</a>
+      </div>
+    </footer>
+  </body>
+</html>
